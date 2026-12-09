@@ -47,6 +47,12 @@ variable "github_branch" {
   default     = "main"
 }
 
+variable "github_oidc_subject" {
+  description = "Exact OIDC subject GitHub sends, if it uses the newer ID-based format (copy it from an AADSTS700213 error, e.g. repo:owner@123/name@456:ref:refs/heads/main). Leave empty to use repo:<github_repo>:ref:refs/heads/<github_branch>."
+  type        = string
+  default     = ""
+}
+
 variable "alert_email" {
   description = "Email for error alerts and budget alerts. Leave empty to skip creating alerts."
   type        = string

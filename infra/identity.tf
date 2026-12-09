@@ -24,13 +24,20 @@ resource "azurerm_user_assigned_identity" "github" {
 # Trust GitHub: only workflows from this repo, on this branch, can sign in as
 # the GitHub identity. GitHub proves who it is with a short-lived OIDC token,
 # so there is no client secret to store or leak.
+# GitHub may send either the classic subject (repo:owner/name:...) or a newer one
+# that includes numeric owner/repo IDs (repo:owner@123/name@456:...). Override
+# with var.github_oidc_subject if Azure reports a subject mismatch.
+locals {
+  github_oidc_subject = var.github_oidc_subject != "" ? var.github_oidc_subject : "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+}
+
 resource "azurerm_federated_identity_credential" "github_branch" {
   name                = "github-${var.github_branch}"
   resource_group_name = azurerm_resource_group.this.name
   parent_id           = azurerm_user_assigned_identity.github.id
   audience            = ["api://AzureADTokenExchange"]
   issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  subject             = local.github_oidc_subject
 }
 
 # ---------------------------------------------------------------- app identity

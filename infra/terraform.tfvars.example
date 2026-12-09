@@ -4,3 +4,7 @@ github_repo     = "alron4545/CloudLearner"
 location        = "westus2"
 alert_email     = "you@example.edu"
 monthly_budget  = 20
+
+# Only if the deploy fails with AADSTS700213 "No matching federated identity record":
+# copy the subject from that error message here, then terraform apply.
+# github_oidc_subject = "repo:alron4545@55332880/CloudLearner@1489192546:ref:refs/heads/main"
