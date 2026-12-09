@@ -112,8 +112,9 @@ class AzureBlobStore:
         from azure.storage.blob import ContentSettings
 
         start = time.perf_counter()
-        result = self._container.upload_blob(
-            name,
+        # BlobClient.upload_blob returns the response headers (including the ETag).
+        # (ContainerClient.upload_blob returns a BlobClient instead, which has no ETag.)
+        result = self._container.get_blob_client(name).upload_blob(
             data,
             overwrite=False,
             content_settings=ContentSettings(content_type=content_type),

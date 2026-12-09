@@ -225,3 +225,46 @@ def test_readyz_fails_when_blob_storage_is_unreachable(client, sb, monkeypatch):
     resp = client.get("/readyz")
     assert resp.status_code == 503
     assert resp.get_json()["blob_storage"] is False
+
+
+def test_azure_blob_store_uses_the_sdk_correctly():
+    """Fakes the Azure SDK's shapes: BlobClient.upload_blob returns a dict with the ETag."""
+    from types import SimpleNamespace
+
+    from vault.sandbox_store import AzureBlobStore
+
+    stored = {}
+
+    class FakeBlobClient:
+        def __init__(self, name):
+            self.name = name
+
+        def upload_blob(self, data, overwrite, content_settings, metadata):
+            assert overwrite is False
+            stored[self.name] = (data, content_settings.content_type, metadata)
+            return {"etag": '"0x8DE"', "last_modified": None}
+
+    class FakeDownloader:
+        def __init__(self, name):
+            self.data, ctype, _ = stored[name]
+            self.properties = SimpleNamespace(etag='"0x8DE"', content_settings=SimpleNamespace(content_type=ctype))
+
+        def readall(self):
+            return self.data
+
+    class FakeContainerClient:
+        def get_blob_client(self, name):
+            return FakeBlobClient(name)
+
+        def download_blob(self, name):
+            return FakeDownloader(name)
+
+        def list_blobs(self, results_per_page=None):
+            return iter([])
+
+    store = AzureBlobStore("https://acct.blob.core.windows.net/", "sandbox", container_client=FakeContainerClient())
+    result = store.put("k/1.jpg", b"jpeg-bytes", "image/jpeg", {"sha256": "abc"})
+    assert result.etag == '"0x8DE"'
+    assert result.url == "https://acct.blob.core.windows.net/sandbox/k/1.jpg"
+    assert store.get("k/1.jpg").data == b"jpeg-bytes"
+    assert store.ping() is True
