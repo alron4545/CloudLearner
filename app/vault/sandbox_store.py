@@ -86,6 +86,9 @@ class MemoryBlobStore:
         with self._lock:
             self._blobs.pop(name, None)
 
+    def ping(self) -> bool:
+        return True
+
 
 class AzureBlobStore:
     """Real Azure Blob Storage, signed in with the app's managed identity."""
@@ -142,6 +145,15 @@ class AzureBlobStore:
             self._container.delete_blob(name)
         except ResourceNotFoundError:
             pass
+
+    def ping(self) -> bool:
+        """Cheap read that proves the identity's blob role works."""
+        try:
+            next(iter(self._container.list_blobs(results_per_page=1)), None)
+            return True
+        except Exception:  # noqa: BLE001
+            log.exception("Blob storage readiness check failed")
+            return False
 
 
 # ---------------------------------------------------------------- metadata

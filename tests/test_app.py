@@ -31,7 +31,7 @@ def test_healthz(client):
 def test_readyz_reports_storage(client):
     resp = client.get("/readyz")
     assert resp.status_code == 200
-    assert resp.get_json() == {"status": "ok", "storage": True}
+    assert resp.get_json() == {"status": "ok", "storage": True, "blob_storage": True}
 
 
 def test_readyz_returns_503_when_storage_is_down(client, store, monkeypatch):

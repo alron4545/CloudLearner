@@ -203,3 +203,25 @@ def test_sandbox_is_disabled_in_production_without_blob_storage(monkeypatch):
 
     sandbox_ = create_sandbox(app_env="production", blob_endpoint=None, table_endpoint=None, container="sandbox")
     assert sandbox_.enabled is False
+
+
+def test_blob_storage_failure_shows_friendly_error_and_saves_nothing(client, sb, monkeypatch):
+    class Refused(Exception):
+        error_code = "AuthorizationPermissionMismatch"
+
+    def refuse(*a, **k):
+        raise Refused("403")
+
+    monkeypatch.setattr(sb.blobs, "put", refuse)
+    sign_in(client)
+    resp = upload(client, make_photo())
+    assert resp.status_code == 502
+    assert "AuthorizationPermissionMismatch" in resp.get_data(as_text=True)
+    assert sb.meta.list_uploads(user_key("cloudninja")) == []
+
+
+def test_readyz_fails_when_blob_storage_is_unreachable(client, sb, monkeypatch):
+    monkeypatch.setattr(sb.blobs, "ping", lambda: False)
+    resp = client.get("/readyz")
+    assert resp.status_code == 503
+    assert resp.get_json()["blob_storage"] is False

@@ -243,7 +243,10 @@ def healthz():
 def readyz():
     """Readiness: the app can reach its database (Azure Table Storage)."""
     ok = _store().ping()
-    return jsonify(status="ok" if ok else "degraded", storage=ok), (200 if ok else 503)
+    sb = current_app.extensions["sandbox"]
+    blob_ok = sb.blobs.ping() if sb.enabled else None  # None = sandbox not provisioned
+    healthy = ok and blob_ok is not False
+    return jsonify(status="ok" if healthy else "degraded", storage=ok, blob_storage=blob_ok), (200 if healthy else 503)
 
 
 # ---------------------------------------------------------------- errors

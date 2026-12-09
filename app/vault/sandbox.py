@@ -156,12 +156,17 @@ def upload():
     duplicate = next((u for u in existing if u.sha256 == img.sha256), None)
     upload_id = uuid.uuid4().hex[:12]
     blob_name = f"{key}/{upload_id}.jpg"
-    stored = sb.blobs.put(
-        blob_name,
-        img.data,
-        img.content_type,
-        metadata={"sha256": img.sha256, "uploaded_via": "the-vault-sandbox"},
-    )
+    try:
+        stored = sb.blobs.put(
+            blob_name,
+            img.data,
+            img.content_type,
+            metadata={"sha256": img.sha256, "uploaded_via": "the-vault-sandbox"},
+        )
+    except Exception as err:  # noqa: BLE001 - show students a friendly message, log the details
+        code = getattr(err, "error_code", None) or type(err).__name__
+        log.exception("sandbox_blob_upload_failed", extra={"error_code": str(code)})
+        return _render(502, error=f"Azure Blob Storage refused the upload ({code}). The error has been logged.")
     row_key = newest_first_key(upload_id)
 
     trace = [
@@ -263,7 +268,13 @@ def upload():
         created_at=datetime.now(UTC).isoformat(),
         trace=trace,
     )
-    sb.meta.add_upload(record)
+    try:
+        sb.meta.add_upload(record)
+    except Exception as err:  # noqa: BLE001
+        sb.blobs.delete(blob_name)  # don't leave an orphaned blob behind
+        code = getattr(err, "error_code", None) or type(err).__name__
+        log.exception("sandbox_metadata_failed", extra={"error_code": str(code)})
+        return _render(502, error=f"Saving the photo's details failed ({code}). The error has been logged.")
     total_ms = (time.perf_counter() - received_at) * 1000
     is_ci = name.lower().startswith("ci-smoke")
     if not is_ci:
