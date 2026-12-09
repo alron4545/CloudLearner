@@ -25,4 +25,8 @@ provider "azurerm" {
   # Talk to storage with Entra ID (Azure AD) instead of storage account keys,
   # because the storage account has key-based access turned off.
   storage_use_azuread = true
+
+  # New subscriptions (including Azure for Students) often haven't enabled
+  # Container Apps yet. This registers it automatically on first apply.
+  resource_providers_to_register = ["Microsoft.App"]
 }

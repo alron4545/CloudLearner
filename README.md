@@ -185,6 +185,15 @@ az login
 az account show --query "{name:name, id:id}" -o table
 ```
 
+Make sure the subscription has the Azure services this project uses turned on ("registered"). Terraform also registers Container Apps automatically, but running this once avoids a `MissingSubscriptionRegistration` error:
+
+```bash
+for ns in Microsoft.App Microsoft.OperationalInsights Microsoft.ContainerRegistry Microsoft.Insights Microsoft.Storage Microsoft.ManagedIdentity; do
+  az provider register --namespace $ns
+done
+az provider show --namespace Microsoft.App --query registrationState -o tsv   # wait until it says Registered
+```
+
 ### 7.2 Configure
 
 ```bash
