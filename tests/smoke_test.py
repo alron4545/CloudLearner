@@ -92,7 +92,8 @@ def sandbox_round_trip() -> list[tuple[str, bool]]:
 
     s = requests.Session()
     page = s.get(f"{BASE_URL}/sandbox/", timeout=20)
-    if "isn't connected yet" in page.text:
+    # The page HTML-escapes the apostrophe, so match text without one.
+    if "connected yet" in page.text:
         print("SKIP  sandbox round trip (blob storage not provisioned yet; run terraform apply)")
         return []
 
