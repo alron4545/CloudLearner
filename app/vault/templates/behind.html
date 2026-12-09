@@ -12,6 +12,8 @@
     <p>{{ "This app runs as a container on Azure Container Apps. Nobody here owns a server; it's all pay-as-you-go."|jb }}</p></article>
   <article class="card"><p class="bts-mission">Mission 2</p><h3>Autoscaling</h3>
     <p>{{ "Azure adds copies of the app when lots of students visit and removes them when it's quiet, all the way down to zero. A built-in load balancer spreads the visitors."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Sandbox</p><h3>Real blob storage</h3>
+    <p>{{ "Photos in the sandbox go into a private Azure blob storage container. The app reads and writes them with its managed identity, and a lifecycle rule deletes them after 24 hours."|jb }}</p></article>
   <article class="card"><p class="bts-mission">Mission 3</p><h3>Storage off the server</h3>
     <p>{{ "Your nickname and badges live in an Azure Table Storage database, not on the app's server, so nothing is lost when copies of the app come and go."|jb }}</p></article>
   <article class="card"><p class="bts-mission">Mission 4</p><h3>No passwords to leak</h3>
@@ -21,4 +23,57 @@
   <article class="card"><p class="bts-mission">Mission 6</p><h3>The cloud remembers</h3>
     <p>{{ "Every visit to this page creates logs in Azure Monitor. That's how the owner spots errors and keeps the app healthy. It also means your clicks leave a digital footprint."|jb }}</p></article>
 </div>
+<section class="cicd">
+  <p class="eyebrow">How this site gets updated</p>
+  <h2 class="cicd-title">From one typo fix to the live site in about 3 minutes. No human clicks "deploy."</h2>
+  <p class="lede">{{ "When the developer changes anything, even one word in a mission, a CI/CD pipeline tests it, packs it into a container, checks it for security problems, and deploys it. If any step fails, the change never reaches you."|jb }}</p>
+
+  <ol class="pipeline">
+    <li class="stage">
+      <span class="stage-num">1</span>
+      <div><h3>Push a commit</h3>
+        <p>{{ "The developer saves their change with git and pushes the commit to GitHub. That push is the trigger for everything else."|jb }}</p></div>
+    </li>
+    <li class="stage">
+      <span class="stage-num">2</span>
+      <div><h3>Run the automated tests</h3>
+        <p>{{ "Over 100 automated tests run in seconds. They check every quiz has exactly one right answer, every jargon explanation is short enough, logins can't be bypassed, and uploads that aren't images get rejected."|jb }}</p></div>
+    </li>
+    <li class="stage parallel">
+      <span class="stage-num">3</span>
+      <div><h3>Check the infrastructure code and hunt for secrets</h3>
+        <p>{{ "At the same time, Terraform checks the infrastructure files, and a secret scanner searches the whole history for passwords or access keys that slipped in by accident."|jb }}</p></div>
+    </li>
+    <li class="stage">
+      <span class="stage-num">4</span>
+      <div><h3>Build and scan the container</h3>
+        <p>{{ "The app is packed into a container image, started once to prove it boots, then scanned for known security holes in its software. A critical problem stops the pipeline."|jb }}</p></div>
+    </li>
+    <li class="stage">
+      <span class="stage-num">5</span>
+      <div><h3>Deploy, with no password</h3>
+        <p>{{ "GitHub proves who it is to Azure with a one-time token (OIDC), uploads the new image, and tells Azure Container Apps to switch to it. Its permissions only allow updating this one app."|jb }}</p></div>
+    </li>
+    <li class="stage">
+      <span class="stage-num">6</span>
+      <div><h3>Smoke test the live site</h3>
+        <p>{{ "A smoke test visits the real site: it checks the health endpoints, uploads a test photo to blob storage, downloads it again, then deletes it. It also confirms the new version is the one answering."|jb }}</p></div>
+    </li>
+  </ol>
+
+  <article class="card version-card">
+    <h2 class="section-label">You're looking at</h2>
+    {% if build.version != 'dev' %}
+      <dl class="facts">
+        <dt>Version (commit)</dt><dd><code>{{ build.short }}</code>{% if build.commit_url %} · <a href="{{ build.commit_url }}" target="_blank" rel="noopener">see the code change</a>{% endif %}</dd>
+        {% if build.time %}<dt>Built</dt><dd><code>{{ build.time }}</code></dd>{% endif %}
+        {% if build.run_url %}<dt>Deployed by</dt><dd><a href="{{ build.run_url }}" target="_blank" rel="noopener">the pipeline run that shipped this version</a></dd>{% endif %}
+        {% if build.repo_url %}<dt>All the code</dt><dd><a href="{{ build.repo_url }}" target="_blank" rel="noopener">{{ build.repo_url.replace('https://', '') }}</a></dd>{% endif %}
+      </dl>
+      <p class="muted">Every version is labelled with the exact commit it came from, so if something breaks, the developer can see what changed and roll back to the version before it.</p>
+    {% else %}
+      <p class="muted">A local development copy. In Azure, this box shows the commit and pipeline run behind the version you're seeing.</p>
+    {% endif %}
+  </article>
+</section>
 {% endblock %}

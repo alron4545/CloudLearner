@@ -58,6 +58,16 @@ resource "azurerm_role_assignment" "app_tables" {
   description          = "App can read and write player progress. No blob, queue or management access."
 }
 
+# Scoped to the ONE sandbox container, not the whole storage account. The app
+# can't read or write any other container, now or in the future.
+resource "azurerm_role_assignment" "app_sandbox_blobs" {
+  scope                = "${azurerm_storage_account.this.id}/blobServices/default/containers/${azurerm_storage_container.sandbox.name}"
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.app.principal_id
+  principal_type       = "ServicePrincipal"
+  description          = "App can upload, read and delete sandbox photos in the sandbox container only."
+}
+
 # ------------------------------------------------------------- GitHub identity
 
 resource "azurerm_role_assignment" "github_acr_push" {
@@ -111,4 +121,12 @@ resource "azurerm_role_assignment" "developer_tables" {
   role_definition_name = "Storage Table Data Contributor"
   principal_id         = data.azurerm_client_config.current.object_id
   description          = "Lets the developer run the app locally against the real table and browse it in the portal."
+}
+
+resource "azurerm_role_assignment" "developer_sandbox_blobs" {
+  count                = var.grant_current_user_table_access ? 1 : 0
+  scope                = "${azurerm_storage_account.this.id}/blobServices/default/containers/${azurerm_storage_container.sandbox.name}"
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+  description          = "Lets the developer browse sandbox photos in the portal's Storage browser."
 }

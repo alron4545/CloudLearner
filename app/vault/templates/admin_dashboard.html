@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% macro bars(rows, max_value, suffix='') -%}
+  <ul class="hbars">
+    {% for r in rows %}
+      <li title="{{ r.label }}: {{ r.value }}{{ suffix }}">
+        <span class="hbar-label">{{ r.label }}</span>
+        <svg class="hbar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hbar-bg" width="100" height="10"/><rect class="hbar-fg" width="{{ (100 * r.value / max_value)|round(1) if max_value else 0 }}" height="10"/></svg>
+        <span class="hbar-value">{{ r.value }}{{ suffix }}</span>
+      </li>
+    {% else %}
+      <li class="muted">No data yet.</li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+{% block content %}
+<section class="page-head dash-head">
+  <div>
+    <p class="eyebrow">Teacher dashboard · last {{ days }} days</p>
+    <h1>How students are doing</h1>
+  </div>
+  <div class="row">
+    <a class="btn btn-small {{ '' if days == 7 else 'btn-ghost' }}" href="{{ url_for('admin.dashboard', days=7) }}">7 days</a>
+    <a class="btn btn-small {{ '' if days == 30 else 'btn-ghost' }}" href="{{ url_for('admin.dashboard', days=30) }}">30 days</a>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-small" type="submit">Sign out</button>
+    </form>
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="card kpi"><p class="kpi-label">Players</p><p class="kpi-value">{{ stats.players }}</p><p class="kpi-sub">started the story</p></div>
+  <div class="card kpi"><p class="kpi-label">Finished all 6</p><p class="kpi-value">{{ stats.finished }}</p><p class="kpi-sub">{{ stats.completion_rate if stats.completion_rate is not none else '–' }}% completion</p></div>
+  <div class="card kpi"><p class="kpi-label">Quiz submissions</p><p class="kpi-value">{{ stats.submissions }}</p><p class="kpi-sub">across all missions</p></div>
+  <div class="card kpi"><p class="kpi-label">Sandbox uploads</p><p class="kpi-value">{{ stats.uploads }}</p><p class="kpi-sub">{{ stats.upload_mb }} MB · {{ stats.gps_removed }} had GPS removed</p></div>
+</div>
+
+<section class="card">
+  <h2 class="section-label">Active players per day</h2>
+  {% set n = stats.daily|length %}
+  <svg class="vbars" viewBox="0 0 {{ n * 10 }} 100" preserveAspectRatio="none" role="img" aria-label="Active players per day for the last {{ days }} days">
+    <line class="vbar-base" x1="0" y1="100" x2="{{ n * 10 }}" y2="100"/>
+    {% for d in stats.daily %}
+      {% set h = (100 * d.value / stats.daily_max)|round(1) %}
+      <rect class="vbar-hit" x="{{ loop.index0 * 10 }}" y="0" width="10" height="100"><title>{{ d.label }}: {{ d.value }} player{{ '' if d.value == 1 else 's' }}</title></rect>
+      <rect class="vbar-fg" x="{{ loop.index0 * 10 + 1.5 }}" y="{{ 100 - h }}" width="7" height="{{ h }}"><title>{{ d.label }}: {{ d.value }} player{{ '' if d.value == 1 else 's' }}</title></rect>
+    {% endfor %}
+  </svg>
+  <p class="muted vbar-peak">Tallest bar = {{ stats.daily|map(attribute='value')|max }} player{{ '' if stats.daily|map(attribute='value')|max == 1 else 's' }}. Hover a bar for the day.</p>
+  <div class="vbar-axis"><span>{{ stats.daily[0].label }}</span><span>{{ stats.daily[-1].label }}</span></div>
+</section>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2 class="section-label">Pass rate by mission</h2>
+    <table class="dash-table">
+      <thead><tr><th>Mission</th><th>Attempts</th><th>Pass rate</th></tr></thead>
+      <tbody>
+        {% for m in stats.per_mission %}
+          <tr>
+            <td>{{ m.label }}</td>
+            <td>{{ m.attempts }}</td>
+            <td class="rate-cell">
+              {% if m.rate is not none %}
+                <svg class="hbar small" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hbar-bg" width="100" height="10"/><rect class="hbar-fg" width="{{ m.rate }}" height="10"/></svg> {{ m.rate }}%
+              {% else %}<span class="muted">–</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 class="section-label">Hardest questions</h2>
+    {% if stats.hardest %}
+      <ol class="hardest">
+        {% for q in stats.hardest %}
+          <li><span class="muted">Mission {{ q.mission }}</span> {{ q.prompt }} <strong>{{ q.rate }}% correct</strong> <span class="muted">({{ q.answers }} answers)</span></li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="muted">Needs at least 3 answers per question.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2 class="section-label">Most-tapped scary words</h2>
+    {{ bars(stats.jargon, stats.jargon_max) }}
+  </section>
+
+  <section class="card">
+    <h2 class="section-label">Ending chosen</h2>
+    {{ bars(stats.endings, stats.endings_max) }}
+  </section>
+</div>
+
+<p class="muted small-print">{{ stats.total_events }} events. Data comes from the <code>events</code> table in Azure Table Storage. Events never include nicknames, sandbox usernames or photos. {{ stats.rejected }} uploads were rejected as not-an-image.</p>
+{% endblock %}

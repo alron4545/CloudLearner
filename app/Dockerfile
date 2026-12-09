@@ -22,8 +22,15 @@ COPY wsgi.py gunicorn.conf.py ./
 RUN useradd --create-home --uid 10001 vault
 USER 10001
 
+# Build information shown on the "Behind the scenes" page (filled in by the pipeline).
 ARG APP_VERSION=dev
-ENV APP_VERSION=${APP_VERSION}
+ARG BUILD_TIME=""
+ARG BUILD_RUN_URL=""
+ARG REPO_URL=""
+ENV APP_VERSION=${APP_VERSION} \
+    BUILD_TIME=${BUILD_TIME} \
+    BUILD_RUN_URL=${BUILD_RUN_URL} \
+    REPO_URL=${REPO_URL}
 
 EXPOSE 8080
 CMD ["gunicorn", "--config", "gunicorn.conf.py", "wsgi:app"]

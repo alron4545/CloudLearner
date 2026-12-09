@@ -15,7 +15,9 @@
     <nav>
       {% if player %}<a href="{{ url_for('vault.mission_map') }}">Missions</a>{% endif %}
       <a href="{{ url_for('vault.glossary') }}">Jargon Buster</a>
+      <a href="{{ url_for('sandbox.home') }}">Sandbox</a>
       <a href="{{ url_for('vault.behind_the_scenes') }}">Behind the scenes</a>
+      {% if is_admin %}<a href="{{ url_for('admin.dashboard') }}">Dashboard</a>{% endif %}
     </nav>
     {% if player %}
       <span class="player-chip" title="Your nickname">{{ player.nickname }} · {{ player.completed|length }} badge{{ '' if player.completed|length == 1 else 's' }}</span>
@@ -28,7 +30,7 @@
 
   <footer class="footer">
     <p>A story about cloud computing. Every highlighted word can be tapped for a simple explanation.</p>
-    <p class="muted">The Vault is fictional. Please don't actually run a homework-sharing site.</p>
+    <p class="muted">The Vault is fictional. Please don't actually run a homework-sharing site. · <a href="{{ url_for('admin.dashboard') }}">Teacher login</a></p>
   </footer>
 
   {# One explanation card for each jargon term highlighted on this page. #}
@@ -46,6 +48,7 @@
     <button type="button" class="btn btn-small" popovertarget="jb-{{ term.id }}" popovertargetaction="hide">Got it</button>
   </div>
   {% endfor %}
+  <script src="{{ url_for('static', filename='js/jargon.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

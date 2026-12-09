@@ -31,6 +31,10 @@ def _store() -> ProgressStore:
     return current_app.extensions["store"]
 
 
+def _events():
+    return current_app.extensions["events"]
+
+
 def _current_player() -> Progress | None:
     player_id = session.get("player_id")
     if not player_id:
@@ -63,6 +67,7 @@ def start():
     session["player_id"] = progress.player_id
     session.permanent = True
     log.info("player_started", extra={"player_id": progress.player_id})
+    _events().record("player_started", player_id=progress.player_id)
     return redirect(url_for("vault.mission_map"))
 
 
@@ -122,6 +127,15 @@ def submit_mission(mission_id: int):
     if newly_completed:
         player.completed.append(m.id)
         _store().save(player)
+    _events().record(
+        "mission_submitted",
+        player_id=player.player_id,
+        mission=m.id,
+        passed=passed,
+        score=sum(r["correct"] for r in results),
+    )
+    for i, r in enumerate(results):
+        _events().record("answer", mission=m.id, question=i, correct=r["correct"])
     log.info(
         "mission_submitted",
         extra={
@@ -157,6 +171,7 @@ def choose_ending(mission_id: int):
     player.ending = choice
     _store().save(player)
     log.info("ending_chosen", extra={"player_id": player.player_id, "ending": choice})
+    _events().record("ending_chosen", player_id=player.player_id, ending=choice)
     return redirect(url_for("vault.finish"))
 
 
@@ -189,7 +204,30 @@ def glossary():
 
 @bp.get("/behind-the-scenes")
 def behind_the_scenes():
-    return render_template("behind.html", player=_current_player())
+    cfg = current_app.config
+    version = cfg["APP_VERSION"]
+    build = {
+        "version": version,
+        "short": version[:7],
+        "time": cfg["BUILD_TIME"],
+        "run_url": cfg["BUILD_RUN_URL"],
+        "commit_url": f"{cfg['REPO_URL']}/commit/{version}" if cfg["REPO_URL"] and version != "dev" else "",
+        "repo_url": cfg["REPO_URL"],
+    }
+    return render_template("behind.html", player=_current_player(), build=build)
+
+
+@bp.post("/api/jargon-open")
+def jargon_open():
+    """Counts which scary words students tap (for the dashboard). Anonymous; once per word per visitor."""
+    term = (request.get_data(as_text=True) or "")[:60].strip()
+    if term not in current_app.extensions["jargon"].terms:
+        return "", 204
+    seen = session.get("jb_seen", [])
+    if term not in seen:
+        session["jb_seen"] = [*seen, term][-60:]
+        _events().record("jargon_open", term=term)
+    return "", 204
 
 
 # ---------------------------------------------------------------- health
@@ -219,6 +257,21 @@ def not_found(_e):
 @bp.app_errorhandler(400)
 def bad_request(e):
     return render_template("error.html", code=400, message=e.description), 400
+
+
+@bp.app_errorhandler(403)
+def forbidden(_e):
+    return render_template("error.html", code=403, message="That's not yours to see. (Least privilege!)"), 403
+
+
+@bp.app_errorhandler(429)
+def too_many(_e):
+    return render_template("error.html", code=429, message="Slow down! Too many tries. Wait a bit and try again."), 429
+
+
+@bp.app_errorhandler(413)
+def too_large(_e):
+    return render_template("error.html", code=413, message="That file is too big. Photos can be up to 8 MB."), 413
 
 
 @bp.app_errorhandler(500)

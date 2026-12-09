@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}How your photo is stored{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow"><a href="{{ url_for('sandbox.home') }}">Sandbox</a> · {{ upload.original_name }}</p>
+  <h1>{% if is_new %}Uploaded! Here's exactly what just happened.{% else %}How this photo is stored{% endif %}</h1>
+</section>
+
+<div class="trace-layout">
+  <figure class="card trace-photo">
+    <img src="{{ url_for('sandbox.image', upload_id=upload.upload_id) }}" alt="Your upload" width="{{ upload.width }}" height="{{ upload.height }}">
+    <figcaption class="muted">{{ upload.width }}×{{ upload.height }} · {{ '{:,}'.format(upload.size) }} bytes · deletes itself {{ upload.expires_at.strftime('%b %d, %H:%M') }} UTC</figcaption>
+    <form method="post" action="{{ url_for('sandbox.delete', upload_id=upload.upload_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-small" type="submit">Delete it now</button>
+    </form>
+  </figure>
+
+  <div>
+    <h2 class="trace-heading"><span class="trace-dir up">↑</span> Storing it</h2>
+    <ol class="trace">
+      {% for step in upload.trace %}
+        <li class="trace-step">
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.body|jb }}</p>
+          <dl class="facts">{% for label, value in step.facts %}<dt>{{ label }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}</dl>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <h2 class="trace-heading"><span class="trace-dir down">↓</span> Getting it back</h2>
+    <ol class="trace">
+      {% for step in retrieval %}
+        <li class="trace-step">
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.body|jb }}</p>
+          <dl class="facts">{% for label, value in step.facts %}<dt>{{ label }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}</dl>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <article class="card try-it">
+      <h2 class="section-label">Try it: open the blob directly</h2>
+      <p>{{ "This is the photo's real address in Azure. The container is private, so opening it without permission gets refused. That's the fix from Mission 4 in action: no public access."|jb }}</p>
+      <p><code class="wrap">{{ direct_url }}</code></p>
+      {% if direct_is_real %}
+        <p><a class="btn btn-ghost btn-small" href="{{ direct_url }}" target="_blank" rel="noopener noreferrer">Open it (expect an error)</a></p>
+      {% else %}
+        <p class="muted">Running locally, so this is a pretend address.</p>
+      {% endif %}
+    </article>
+  </div>
+</div>
+{% endblock %}

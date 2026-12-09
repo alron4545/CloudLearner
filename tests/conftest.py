@@ -2,8 +2,12 @@ import re
 
 import pytest
 
-from vault import create_app
+from vault import admin, create_app, sandbox
+from vault.events import MemoryEventStore, SafeEvents
+from vault.sandbox_store import MemoryBlobStore, MemorySandboxStore, Sandbox
 from vault.store import MemoryStore
+
+ADMIN_PASSWORD = "correct-horse-battery-staple"
 
 
 @pytest.fixture
@@ -12,10 +16,32 @@ def store():
 
 
 @pytest.fixture
-def app(store, monkeypatch):
+def events():
+    return SafeEvents(MemoryEventStore())
+
+
+@pytest.fixture
+def sb():
+    return Sandbox(blobs=MemoryBlobStore(), meta=MemorySandboxStore(), identity_client_id="11111111-aaaa")
+
+
+@pytest.fixture(autouse=True)
+def reset_limiters():
+    for limiter in (sandbox.pin_limiter, admin.ip_limiter, admin.global_limiter):
+        limiter._fails.clear()
+
+
+@pytest.fixture
+def app(store, sb, events, monkeypatch):
     monkeypatch.delenv("STORAGE_TABLE_ENDPOINT", raising=False)
+    monkeypatch.delenv("STORAGE_BLOB_ENDPOINT", raising=False)
     monkeypatch.delenv("APPLICATIONINSIGHTS_CONNECTION_STRING", raising=False)
-    return create_app(config={"TESTING": True, "SECRET_KEY": "test-secret"}, store=store)
+    return create_app(
+        config={"TESTING": True, "SECRET_KEY": "test-secret", "ADMIN_PASSWORD": ADMIN_PASSWORD},
+        store=store,
+        sandbox=sb,
+        events=events,
+    )
 
 
 @pytest.fixture

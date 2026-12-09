@@ -53,3 +53,14 @@ output "github_variables" {
     RESOURCE_GROUP     = azurerm_resource_group.this.name
   }
 }
+
+output "admin_url" {
+  description = "Teacher analytics dashboard (username: admin)."
+  value       = "https://${azurerm_container_app.this.ingress[0].fqdn}/admin/"
+}
+
+output "admin_password" {
+  description = "Password for the analytics dashboard. Shown only with: terraform output -raw admin_password"
+  value       = random_password.admin.result
+  sensitive   = true
+}

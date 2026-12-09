@@ -162,7 +162,12 @@ jobs:
 
       - name: Build and push image
         run: |
-          docker build --build-arg APP_VERSION=${{ github.sha }} -t "$IMAGE" ./app
+          docker build \
+            --build-arg APP_VERSION=${{ github.sha }} \
+            --build-arg BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M UTC')" \
+            --build-arg BUILD_RUN_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} \
+            --build-arg REPO_URL=${{ github.server_url }}/${{ github.repository }} \
+            -t "$IMAGE" ./app
           docker push "$IMAGE"
 
       - name: Roll out new revision
@@ -192,5 +197,5 @@ jobs:
           BASE_URL: ${{ steps.url.outputs.base_url }}
           EXPECTED_VERSION: ${{ github.sha }}
         run: |
-          pip install requests==2.32.5
+          pip install requests==2.32.5 pillow==12.0.0
           python tests/smoke_test.py

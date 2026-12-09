@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Sandbox{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Sandbox</p>
+  <h1>Put a real photo in the cloud.</h1>
+  <p class="lede">{{ "Upload a photo and it goes into real Azure blob storage. Then you'll see every step of how it was stored and how it comes back."|jb }}</p>
+</section>
+
+{% if error %}<p class="card alert" role="alert">{{ error }}</p>{% endif %}
+
+{% if not sandbox.enabled %}
+  <p class="card alert">{{ sandbox.disabled_reason }}</p>
+{% elif not me %}
+  <form class="card start-card" method="post" action="{{ url_for('sandbox.enter') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="section-label">Sign in to the sandbox</h2>
+    <p class="hint">{{ "New here? Pick a username and a 4-digit PIN. Coming back? Use the same ones and your photos will be waiting. The PIN is your authentication: it stops other people from typing your username and seeing your photos."|jb }}</p>
+    <div class="field-row">
+      <label>Username
+        <input name="username" maxlength="20" required autocomplete="off" placeholder="e.g. cloudninja" pattern="[A-Za-z0-9_\-]{3,20}">
+      </label>
+      <label>4-digit PIN
+        <input name="pin" type="password" inputmode="numeric" maxlength="4" required pattern="\d{4}" autocomplete="off" placeholder="••••">
+      </label>
+      <button class="btn" type="submit">Enter sandbox</button>
+    </div>
+    <p class="hint">Not your real name, and not a PIN you use anywhere else.</p>
+  </form>
+{% else %}
+  <div class="card signed-in">
+    <p>{% if welcome == 'new' %}Welcome, <strong>{{ me[1] }}</strong>! Your sandbox is ready.{% elif welcome == 'back' %}Welcome back, <strong>{{ me[1] }}</strong>.{% else %}Signed in as <strong>{{ me[1] }}</strong>.{% endif %}
+      You have {{ uploads|length }} of {{ max_uploads }} photos.</p>
+    <form method="post" action="{{ url_for('sandbox.leave') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-small" type="submit">Sign out</button>
+    </form>
+  </div>
+
+  <form class="card upload-card" method="post" action="{{ url_for('sandbox.upload') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="section-label">Upload a photo</h2>
+    <label class="file-drop">
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" required>
+      <span>JPEG, PNG, GIF or WebP · up to 8 MB</span>
+    </label>
+    <p class="hint">Please don't upload photos of other people or anything private. Photos are deleted automatically after {{ retention_hours }} hours.</p>
+    <button class="btn" type="submit">Upload to Azure</button>
+  </form>
+
+  {% if uploads %}
+    <h2 class="gallery-title">Your photos</h2>
+    <div class="gallery">
+      {% for u in uploads %}
+        <article class="card photo-card">
+          <a href="{{ url_for('sandbox.trace', upload_id=u.upload_id) }}">
+            <img src="{{ url_for('sandbox.image', upload_id=u.upload_id) }}" alt="Your upload {{ u.original_name }}" loading="lazy" width="{{ u.width }}" height="{{ u.height }}">
+          </a>
+          <p class="photo-name">{{ u.original_name }}</p>
+          <p class="muted photo-meta">{{ '{:,}'.format(u.size) }} bytes · {{ u.width }}×{{ u.height }}</p>
+          <a class="btn btn-small" href="{{ url_for('sandbox.trace', upload_id=u.upload_id) }}">See how it's stored</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -11,7 +11,8 @@ flowchart LR
       app["Container App<br/>ca-vault-dev<br/>Flask + gunicorn<br/>autoscale 0–3 copies"]
     end
     acr[("Container Registry<br/>acrvaultdev…<br/>admin user OFF")]
-    st[("Storage account<br/>Table: progress<br/>account keys OFF")]
+    st[("Storage account · keys OFF<br/>Tables: progress, events,<br/>uploads, sandboxusers")]
+    blob[("Blob container: sandbox<br/>private · auto-delete 24h")]
     law["Log Analytics<br/>container logs"]
     appi["Application Insights<br/>requests · errors · traces"]
     idapp{{"Managed identity<br/>id-vault-dev-app"}}
@@ -23,6 +24,7 @@ flowchart LR
   app -. uses .-> idapp
   idapp -- AcrPull --> acr
   idapp -- Storage Table Data Contributor --> st
+  idapp -- "Blob Data Contributor<br/>(this container only)" --> blob
   app -- stdout logs --> law
   app -- telemetry --> appi
   appi --- law

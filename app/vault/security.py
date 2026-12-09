@@ -20,9 +20,19 @@ def csrf_token() -> str:
     return token
 
 
+# Endpoints that browsers call with navigator.sendBeacon (no form, no token). They
+# only ever count anonymous things, so a forged request can't do any harm.
+CSRF_EXEMPT_PATHS = {"/api/jargon-open"}
+
+
+def rotate_csrf_token() -> None:
+    """Issue a fresh token after signing in, so an old token can't be reused."""
+    session[CSRF_SESSION_KEY] = secrets.token_urlsafe(32)
+
+
 def verify_csrf() -> None:
     """Reject POSTs that didn't come from one of our own forms."""
-    if request.method != "POST":
+    if request.method != "POST" or request.path in CSRF_EXEMPT_PATHS:
         return
     expected = session.get(CSRF_SESSION_KEY)
     sent = request.form.get(CSRF_FORM_FIELD, "")
@@ -49,3 +59,39 @@ def apply_security_headers(response):
     if request.is_secure:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
+
+
+class AttemptLimiter:
+    """Slows down password/PIN guessing: after `limit` failures, lock that key for `window` seconds.
+
+    Kept in memory, so each copy of the app counts separately. That's fine for
+    stopping casual guessing; a bigger app would keep the counts in a shared store.
+    """
+
+    def __init__(self, limit: int = 5, window: int = 15 * 60) -> None:
+        import threading
+
+        self.limit = limit
+        self.window = window
+        self._fails: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    def _recent(self, key: str, now: float) -> list[float]:
+        return [t for t in self._fails.get(key, []) if now - t < self.window]
+
+    def locked(self, key: str) -> bool:
+        import time
+
+        with self._lock:
+            return len(self._recent(key, time.time())) >= self.limit
+
+    def fail(self, key: str) -> None:
+        import time
+
+        now = time.time()
+        with self._lock:
+            self._fails[key] = [*self._recent(key, now), now]
+
+    def reset(self, key: str) -> None:
+        with self._lock:
+            self._fails.pop(key, None)

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Teacher login{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Teacher dashboard</p>
+  <h1>Sign in to see the analytics.</h1>
+</section>
+{% if disabled %}
+  <p class="card alert">The dashboard login isn't set up yet. The admin password comes from Terraform (<code>terraform output -raw admin_password</code>).</p>
+{% else %}
+  <form class="card login-card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="hint">After 5 wrong tries, logins from your network are paused for 15 minutes.</p>
+  </form>
+{% endif %}
+{% endblock %}

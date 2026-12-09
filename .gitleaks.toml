@@ -1,0 +1,8 @@
+# Secret-scanner settings. Uses gitleaks' default rules, but ignores the fake
+# passwords that tests use on purpose (they never work anywhere real).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials in automated tests"
+paths = ['''tests/.*''']

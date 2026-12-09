@@ -3,6 +3,13 @@ resource "random_password" "flask_secret" {
   special = false
 }
 
+# Password for the teacher analytics dashboard. Read it with:
+#   terraform output -raw admin_password
+resource "random_password" "admin" {
+  length  = 24
+  special = false
+}
+
 resource "azurerm_container_app_environment" "this" {
   name                       = "cae-${local.name}"
   location                   = azurerm_resource_group.this.location
@@ -39,6 +46,11 @@ resource "azurerm_container_app" "this" {
   secret {
     name  = "appinsights-connection-string"
     value = azurerm_application_insights.this.connection_string
+  }
+
+  secret {
+    name  = "admin-password"
+    value = random_password.admin.result
   }
 
   ingress {
@@ -82,6 +94,18 @@ resource "azurerm_container_app" "this" {
         value = azurerm_storage_account.this.primary_table_endpoint
       }
       env {
+        name  = "STORAGE_BLOB_ENDPOINT"
+        value = azurerm_storage_account.this.primary_blob_endpoint
+      }
+      env {
+        name  = "SANDBOX_CONTAINER"
+        value = azurerm_storage_container.sandbox.name
+      }
+      env {
+        name        = "ADMIN_PASSWORD"
+        secret_name = "admin-password"
+      }
+      env {
         # Tells the Azure SDK which managed identity to use.
         name  = "AZURE_CLIENT_ID"
         value = azurerm_user_assigned_identity.app.client_id
@@ -116,5 +140,6 @@ resource "azurerm_container_app" "this" {
   depends_on = [
     azurerm_role_assignment.app_acr_pull,
     azurerm_role_assignment.app_tables,
+    azurerm_role_assignment.app_sandbox_blobs,
   ]
 }

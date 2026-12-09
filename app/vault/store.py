@@ -82,15 +82,10 @@ class TableStore:
 
     def __init__(self, endpoint: str, client_id: str | None = None, table_client=None) -> None:
         if table_client is None:
-            from azure.data.tables import TableServiceClient
-            from azure.identity import DefaultAzureCredential
+            from .azure_clients import table_client as make_table_client
 
-            # AZURE_CLIENT_ID tells the credential which user-assigned managed
-            # identity to use. Locally it falls back to your `az login` session.
-            credential = DefaultAzureCredential(managed_identity_client_id=client_id)
-            service = TableServiceClient(endpoint=endpoint, credential=credential)
-            service.create_table_if_not_exists(TABLE_NAME)
-            table_client = service.get_table_client(TABLE_NAME)
+            # Signs in with the app's managed identity (no keys, no passwords).
+            table_client = make_table_client(endpoint, TABLE_NAME)
         self._table = table_client
 
     def get(self, player_id: str) -> Progress | None:

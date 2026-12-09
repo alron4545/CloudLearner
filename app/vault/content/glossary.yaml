@@ -270,7 +270,7 @@
 
 - id: container
   term: Container (app container)
-  aliases: [app containers, app container, containerized, Docker]
+  aliases: [container images, container image, app containers, app container, containerized, Docker]
   scary: 4
   simple: An app packed up together with everything it needs to run, so it works the same on any computer.
   analogy: A packed lunchbox. Everything for the meal is inside, so it doesn't matter whose kitchen you're in.
@@ -291,3 +291,75 @@
   simple: All the behind-the-scenes computers, networks and storage that an app needs to run.
   analogy: The plumbing and wiring inside a house. You don't see it, but nothing works without it.
   category: The Basics
+
+- id: hash
+  term: Hash (SHA-256)
+  aliases: [SHA-256, hashes, hash, fingerprint]
+  scary: 5
+  simple: A short code calculated from data. Change even one pixel and the code changes completely, so it proves nothing was altered.
+  analogy: A fingerprint. Every person's is unique, and you can't rebuild the person from it.
+  category: Security
+
+- id: metadata
+  term: Metadata (EXIF)
+  aliases: [metadata, EXIF]
+  scary: 3
+  simple: Hidden information about a file, like when a photo was taken, which phone took it, and sometimes where.
+  analogy: The postmark and return address on an envelope, as opposed to the letter inside.
+  category: Storage
+
+- id: access-token
+  term: Access token
+  aliases: [access tokens, access token, tokens, token]
+  scary: 4
+  simple: A temporary pass that proves you're allowed in. It expires on its own, usually within an hour.
+  analogy: A wristband at a concert. It works tonight, and it's useless tomorrow.
+  category: Security
+
+- id: oidc
+  term: OIDC (OpenID Connect)
+  aliases: [OIDC, OpenID Connect]
+  scary: 5
+  simple: A standard way for one service to prove who it is to another using a one-time token instead of a saved password.
+  analogy: Showing a fresh, signed hall pass from the office instead of carrying the teacher's keys around.
+  category: Security
+
+- id: ci-cd
+  term: CI/CD pipeline
+  aliases: [CI/CD, pipelines, pipeline]
+  scary: 4
+  simple: An automatic assembly line that tests, builds and deploys code every time a developer saves a change.
+  analogy: A car factory line. Every car gets the same checks before it's allowed out the door.
+  category: Computing
+
+- id: commit
+  term: Commit (git)
+  aliases: [commits, commit, git]
+  scary: 3
+  simple: A saved snapshot of code changes, with a note about what changed and who changed it.
+  analogy: A save point in a video game that you can always go back to.
+  category: Computing
+
+- id: automated-tests
+  term: Automated tests
+  aliases: [automated tests, automated test, unit tests]
+  scary: 2
+  simple: Small programs that check the real program works, run automatically every time the code changes.
+  analogy: A spell-checker for an app's behavior instead of its spelling.
+  category: Computing
+
+- id: smoke-test
+  term: Smoke test
+  aliases: [smoke tests, smoke test]
+  scary: 2
+  simple: A quick check right after deploying that the most important things work on the live site.
+  analogy: Turning on a new appliance to make sure it doesn't start smoking before you rely on it.
+  category: Computing
+
+- id: analytics
+  term: Analytics
+  aliases: [analytics, dashboard]
+  scary: 2
+  simple: Counting and charting what happens in an app, like how many people finish, so the owners can improve it.
+  analogy: A coach's stats sheet after a game.
+  category: Monitoring

@@ -10,7 +10,10 @@ request may wait for a fresh copy of the app to start ("cold start").
 
 from __future__ import annotations
 
+import io
 import os
+import re
+import secrets
 import sys
 import time
 
@@ -65,12 +68,67 @@ def main() -> int:
     glossary = wait_for("/jargon-buster")
     checks.append(("Jargon Buster page renders", "Scary words" in glossary.text))
 
+    admin = requests.get(f"{BASE_URL}/admin/", timeout=15, allow_redirects=False)
+    login_redirect = admin.status_code == 302 and "/admin/login" in admin.headers.get("Location", "")
+    checks.append(("dashboard requires login", login_redirect))
+
+    checks.extend(sandbox_round_trip())
+
     failed = 0
     for name, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
         failed += not ok
     print(f"\n{len(checks) - failed}/{len(checks)} smoke checks passed against {BASE_URL}")
     return 1 if failed else 0
+
+
+def sandbox_round_trip() -> list[tuple[str, bool]]:
+    """Upload a real photo through the live app to Blob Storage, read it back, then delete it.
+
+    This proves the whole chain works in Azure: managed identity -> RBAC role ->
+    private blob container -> Table Storage metadata.
+    """
+    from PIL import Image
+
+    s = requests.Session()
+    page = s.get(f"{BASE_URL}/sandbox/", timeout=20)
+    if "isn't connected yet" in page.text:
+        print("SKIP  sandbox round trip (blob storage not provisioned yet; run terraform apply)")
+        return []
+
+    def token(html: str) -> str:
+        return re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+
+    username = f"ci-smoke-{secrets.token_hex(3)}"
+    pin = f"{secrets.randbelow(10000):04d}"
+    form = {"username": username, "pin": pin, "csrf_token": token(page.text)}
+    s.post(f"{BASE_URL}/sandbox/enter", data=form, timeout=20)
+
+    photo = io.BytesIO()
+    Image.new("RGB", (64, 48), (43, 42, 107)).save(photo, format="PNG")
+    page = s.get(f"{BASE_URL}/sandbox/", timeout=20)
+    resp = s.post(
+        f"{BASE_URL}/sandbox/upload",
+        data={"csrf_token": token(page.text)},
+        files={"photo": ("smoke.png", photo.getvalue(), "image/png")},
+        timeout=30,
+    )
+    match = re.search(r"/sandbox/uploads/(\w+)", resp.url)
+    results = [("sandbox upload stored in Blob Storage", resp.status_code == 200 and match is not None)]
+    if not match:
+        return results
+    upload_id = match.group(1)
+    results.append(("trace page shows the blob", "Saved to Blob Storage" in resp.text))
+
+    image = s.get(f"{BASE_URL}/sandbox/image/{upload_id}", timeout=20)
+    results.append(("photo downloads back as JPEG", image.status_code == 200 and image.content[:2] == b"\xff\xd8"))
+    stranger = requests.get(f"{BASE_URL}/sandbox/image/{upload_id}", timeout=20)
+    results.append(("photo is private to its owner", stranger.status_code in (403, 404)))
+
+    s.post(f"{BASE_URL}/sandbox/uploads/{upload_id}/delete", data={"csrf_token": token(resp.text)}, timeout=20)
+    gone = s.get(f"{BASE_URL}/sandbox/image/{upload_id}", timeout=20)
+    results.append(("delete removes it", gone.status_code == 404))
+    return results
 
 
 if __name__ == "__main__":
