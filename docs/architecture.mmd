@@ -1,0 +1,33 @@
+flowchart LR
+  student(["🧑‍🎓 Student's browser"])
+  dev(["💻 Developer<br/>terraform apply"])
+  gh(["⚙️ GitHub Actions<br/>CI/CD pipeline"])
+  email(["📧 Owner's email"])
+
+  subgraph azure["Azure subscription · resource group rg-vault-dev"]
+    direction LR
+    subgraph cae["Container Apps environment"]
+      ingress["Ingress<br/>HTTPS + load balancer"]
+      app["Container App<br/>ca-vault-dev<br/>Flask + gunicorn<br/>autoscale 0–3 copies"]
+    end
+    acr[("Container Registry<br/>acrvaultdev…<br/>admin user OFF")]
+    st[("Storage account<br/>Table: progress<br/>account keys OFF")]
+    law["Log Analytics<br/>container logs"]
+    appi["Application Insights<br/>requests · errors · traces"]
+    idapp{{"Managed identity<br/>id-vault-dev-app"}}
+    idgh{{"Managed identity<br/>id-vault-dev-github<br/>+ federated credential"}}
+    alerts["5xx alert<br/>+ monthly budget"]
+  end
+
+  student -- HTTPS --> ingress --> app
+  app -. uses .-> idapp
+  idapp -- AcrPull --> acr
+  idapp -- Storage Table Data Contributor --> st
+  app -- stdout logs --> law
+  app -- telemetry --> appi
+  appi --- law
+  gh -- "OIDC token (no password)" --> idgh
+  idgh -- AcrPush --> acr
+  idgh -- "Vault Deployer (custom role)" --> app
+  dev -- provisions --> azure
+  alerts --> email

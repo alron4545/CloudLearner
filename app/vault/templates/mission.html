@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Mission {{ mission.id }}: {{ mission.title }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Mission {{ mission.id }} of {{ total }}</p>
+  <h1>{{ mission.title }}</h1>
+  <p class="lede">{{ mission.tagline }}</p>
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ mission.id }}">
+    {% for i in range(total) %}<span class="{{ 'on' if i < mission.id }}"></span>{% endfor %}
+  </div>
+</section>
+
+<article class="story card">
+  <h2 class="section-label">The story</h2>
+  {% for p in mission.story %}<p>{{ p|jb }}</p>{% endfor %}
+</article>
+
+<article class="concept card">
+  <h2 class="section-label">Cloud concept</h2>
+  <h3>{{ mission.concept_heading }}</h3>
+  {% for p in mission.concept_body %}<p>{{ p|jb }}</p>{% endfor %}
+</article>
+
+{% if mission.interactive == 'scaling-sim' %}
+  {% include "_scaling_sim.html" %}
+{% endif %}
+
+<form class="quiz card" method="post" action="{{ url_for('vault.submit_mission', mission_id=mission.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="section-label">Your call</h2>
+  {% for q in mission.questions %}
+    {% set qi = loop.index0 %}
+    <fieldset class="question">
+      <legend>{{ q.prompt|jb }}</legend>
+      {% for o in q.options %}
+        <label class="option">
+          <input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}" required>
+          <span>{{ o.text }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <button class="btn" type="submit">Lock in answers</button>
+</form>
+{% endblock %}
+{% block scripts %}
+  {% if mission.interactive == 'scaling-sim' %}<script src="{{ url_for('static', filename='js/scaling-sim.js') }}" defer></script>{% endif %}
+{% endblock %}

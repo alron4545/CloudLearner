@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">A cloud computing story in {{ missions|length }} missions</p>
+  <h1>Your friend is running a <span class="marker">secret homework site.</span><br>You're the tech advisor.</h1>
+  <p class="lede">{{ "Help Sam keep The Vault online through crashes, leaks, a scary bill and one very awkward trip to the office. Along the way, you'll learn how the cloud actually works."|jb }}</p>
+
+  <div class="jargon-demo">
+    <p><strong>See a highlighted word?</strong> Tap it. Cloud people use a lot of scary-sounding words. Every one gets explained in plain English, like {{ "virtual machine"|jb }} or {{ "load balancer"|jb }}.</p>
+  </div>
+
+  {% if player %}
+    <div class="card start-card">
+      <p>Welcome back, <strong>{{ player.nickname }}</strong>. You've finished {{ player.completed|length }} of {{ missions|length }} missions.</p>
+      <div class="row">
+        <a class="btn" href="{{ url_for('vault.mission_map') }}">Continue</a>
+        <form method="post" action="{{ url_for('vault.restart') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost" type="submit">Start over</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <form class="card start-card" method="post" action="{{ url_for('vault.start') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="nickname">Pick a nickname</label>
+      <p class="hint">Not your real name. We don't need it, and we don't want it.</p>
+      <div class="row">
+        <input id="nickname" name="nickname" maxlength="20" required autocomplete="off" placeholder="e.g. CloudNinja42"
+               pattern="[A-Za-z0-9 _\-]{3,20}" {% if error %}aria-invalid="true" aria-describedby="nick-error"{% endif %}>
+        <button class="btn" type="submit">Start Mission 1</button>
+      </div>
+      {% if error %}<p class="error" id="nick-error">{{ error }}</p>{% endif %}
+    </form>
+  {% endif %}
+</section>
+
+<section class="mission-preview">
+  {% for m in missions %}
+    <div class="preview-item"><span class="preview-num">{{ m.id }}</span><span>{{ m.title }}</span></div>
+  {% endfor %}
+</section>
+{% endblock %}

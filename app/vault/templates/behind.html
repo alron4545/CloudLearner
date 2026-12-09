@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Behind the scenes{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Behind the scenes</p>
+  <h1>This app runs on the same ideas it teaches.</h1>
+  <p class="lede">{{ "The Vault is hosted on Microsoft Azure. Here's how every lesson shows up in the real infrastructure behind this page."|jb }}</p>
+</section>
+
+<div class="bts-grid">
+  <article class="card"><p class="bts-mission">Mission 1</p><h3>Rented computers</h3>
+    <p>{{ "This app runs as a container on Azure Container Apps. Nobody here owns a server; it's all pay-as-you-go."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Mission 2</p><h3>Autoscaling</h3>
+    <p>{{ "Azure adds copies of the app when lots of students visit and removes them when it's quiet, all the way down to zero. A built-in load balancer spreads the visitors."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Mission 3</p><h3>Storage off the server</h3>
+    <p>{{ "Your nickname and badges live in an Azure Table Storage database, not on the app's server, so nothing is lost when copies of the app come and go."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Mission 4</p><h3>No passwords to leak</h3>
+    <p>{{ "The app proves who it is with a managed identity. There's no storage access key anywhere, and the app only has permission to read and write its own table. That's least privilege."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Mission 5</p><h3>Budget alert</h3>
+    <p>{{ "A budget alert emails the owner if spending gets close to the limit, and test resources get cleaned up with one command."|jb }}</p></article>
+  <article class="card"><p class="bts-mission">Mission 6</p><h3>The cloud remembers</h3>
+    <p>{{ "Every visit to this page creates logs in Azure Monitor. That's how the owner spots errors and keeps the app healthy. It also means your clicks leave a digital footprint."|jb }}</p></article>
+</div>
+{% endblock %}

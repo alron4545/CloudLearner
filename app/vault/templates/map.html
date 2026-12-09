@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Missions{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Mission map</p>
+  <h1>Hey {{ player.nickname }}, Sam needs you.</h1>
+  <p class="lede">Finish each mission to unlock the next one and earn its badge.</p>
+</section>
+
+<ol class="mission-list">
+  {% for m in missions %}
+    {% set status = statuses[m.id] %}
+    <li class="mission-item {{ status }}">
+      <div class="mission-badge" aria-hidden="true">{{ m.badge_icon if status == 'done' else ('🔒' if status == 'locked' else m.id) }}</div>
+      <div class="mission-info">
+        <p class="mission-num">Mission {{ m.id }}{% if status == 'done' %} · <span class="done-tag">Badge earned: {{ m.badge_name }}</span>{% endif %}</p>
+        <h2>{{ m.title }}</h2>
+        <p>{{ m.tagline }}</p>
+      </div>
+      <div class="mission-action">
+        {% if status == 'locked' %}
+          <span class="muted">Finish Mission {{ m.id - 1 }} first</span>
+        {% else %}
+          <a class="btn {{ 'btn-ghost' if status == 'done' else '' }}" href="{{ url_for('vault.mission', mission_id=m.id) }}">{{ 'Replay' if status == 'done' else 'Start' }}</a>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ol>
+
+{% if player.completed|length == missions|length %}
+  <p class="center"><a class="btn" href="{{ url_for('vault.finish') }}">See your certificate</a></p>
+{% endif %}
+{% endblock %}

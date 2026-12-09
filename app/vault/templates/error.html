@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<section class="page-head center">
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p><a class="btn" href="{{ url_for('vault.index') }}">Back to The Vault</a></p>
+</section>
+{% endblock %}

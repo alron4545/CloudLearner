@@ -1,0 +1,416 @@
+# Missions for "The Vault"
+#
+# Each mission is one chapter of the story and teaches one cloud idea.
+# Glossary terms in any text are highlighted automatically (see glossary.yaml),
+# so write naturally and use the real words. The Jargon Buster explains them.
+#
+# Question rules (enforced by tests/test_content.py):
+#   - every question has exactly one option with correct: true
+#   - every option has feedback that explains WHY it's right or wrong
+
+- id: 1
+  slug: going-online
+  title: Going Online
+  tagline: The Vault is born, and immediately has a problem.
+  badge: { name: Cloud Rookie, icon: "☁️" }
+  story:
+    - >-
+      Your friend Sam has a plan. Sam built a website called The Vault where
+      classmates can secretly swap homework answers. Sam is running it on the
+      laptop under their bed.
+    - >-
+      It works great until 10 p.m., when Sam's mom makes them shut the laptop. The
+      site goes dark. Kids trying to "check their answers" at midnight get nothing.
+    - >-
+      "You know computers," Sam texts you. "How do I keep this thing running
+      24/7 without my mom finding out?"
+  concept:
+    heading: What is the cloud, really?
+    body:
+      - >-
+        The cloud isn't actually in the sky. It's someone else's computer:
+        thousands of servers sitting in a giant data center, run by companies
+        like Microsoft (Azure), Amazon (AWS) and Google.
+      - >-
+        Instead of buying your own computer, you rent a virtual machine in their
+        data center over the internet. It's on-demand (ready in minutes) and
+        pay-as-you-go (you pay by the hour, only while it's running).
+  questions:
+    - prompt: How should Sam keep The Vault online all night?
+      options:
+        - text: Leave the laptop running under the bed forever.
+          correct: false
+          feedback: >-
+            Laptops overheat, Wi-Fi drops, and moms check under beds. A home laptop
+            was never built to be a server.
+        - text: Buy a $1,500 server and hide it in the closet.
+          correct: false
+          feedback: >-
+            That's a lot of money up front, and it's loud and hot. If it breaks,
+            Sam has to fix it.
+        - text: Rent a virtual machine in the cloud and pay only while it runs.
+          correct: true
+          feedback: >-
+            Exactly. The cloud company handles the power, cooling and repairs. Sam
+            pays a few cents an hour and can shut it off anytime.
+    - prompt: What does "pay-as-you-go" mean?
+      options:
+        - text: You pay one big price up front and own it forever.
+          correct: false
+          feedback: That's buying, not renting. The cloud is mostly about renting.
+        - text: You only pay for what you actually use, like an electric bill.
+          correct: true
+          feedback: >-
+            Right. Leave it running, the bill goes up. Turn it off, the bill stops.
+            Remember that. It'll matter later.
+        - text: It's free as long as you don't tell anyone.
+          correct: false
+          feedback: Nice try. The cloud always sends a bill.
+  recap:
+    - The cloud means renting someone else's computers over the internet.
+    - A virtual machine is a pretend computer running inside a real server.
+    - Cloud services are on-demand and pay-as-you-go.
+
+- id: 2
+  slug: finals-week
+  title: Finals Week
+  tagline: Everyone shows up at once.
+  badge: { name: Scale Master, icon: "📈" }
+  interactive: scaling-sim
+  story:
+    - >-
+      The Vault is a hit. Word spreads through group chats, and by finals week
+      3,000 students are hitting the site at 11 p.m. on a Sunday.
+    - >-
+      Sam's one little server can handle about 200 visitors at once. You can guess
+      what happens next. Pages load slowly, then not at all. The Vault crashes.
+    - >-
+      "Do I just buy the BIGGEST server and leave it on all year?" Sam asks.
+  concept:
+    heading: Scaling, and why "big forever" is a trap
+    body:
+      - >-
+        Scaling means adding computing power when it's busy and removing it when it
+        calms down. Autoscaling does it automatically using rules, like "add a
+        server whenever each one has more than 200 visitors."
+      - >-
+        When there are several servers, a load balancer stands in front and spreads
+        visitors across them so no single server gets crushed.
+      - >-
+        Try the simulator below. Pick a number of servers and see what happens over
+        one night of finals week. Then flip on autoscaling.
+  questions:
+    - prompt: What's the smartest way to survive finals week?
+      options:
+        - text: Rent the biggest server possible and leave it on all year.
+          correct: false
+          feedback: >-
+            It works on finals night, but you'd pay for a giant server that sits
+            idle 340 days a year. Pay-as-you-go makes that very expensive.
+        - text: Turn on autoscaling with a load balancer in front.
+          correct: true
+          feedback: >-
+            Yes. Servers get added at 11 p.m. when everyone panics, then removed at
+            3 a.m. when they're asleep. You pay for exactly what you need.
+        - text: Post a schedule so students take turns using the site.
+          correct: false
+          feedback: Ha. Nobody is following a homework-cheating schedule.
+    - prompt: What does a load balancer do?
+      options:
+        - text: Spreads incoming visitors across multiple servers.
+          correct: true
+          feedback: Right. It's the restaurant host seating people at different tables.
+        - text: Weighs your servers to make sure they're the same size.
+          correct: false
+          feedback: Funny, but no scales involved. It balances traffic, not weight.
+        - text: Blocks visitors when the site is full.
+          correct: false
+          feedback: >-
+            Its job is the opposite. It keeps the site working by sharing the work
+            between servers.
+  recap:
+    - Scaling means adding or removing computing power as demand changes.
+    - Autoscaling does this automatically, so you only pay for what you need.
+    - A load balancer spreads visitors across servers.
+
+- id: 3
+  slug: where-do-files-go
+  title: Where Do the Files Go?
+  tagline: Uploads keep vanishing into thin air.
+  badge: { name: Storage Pro, icon: "🗄️" }
+  story:
+    - >-
+      Students start uploading photos of their finished worksheets. Sam saves each
+      photo right onto whichever server received it.
+    - >-
+      Then things get weird. Jordan uploads the chem answers, but Maya can't see
+      them. Jordan's upload landed on Server 2, and the load balancer sent Maya to
+      Server 5.
+    - >-
+      Worse, at 3 a.m. autoscaling removes the extra servers, and every photo saved
+      on them disappears. Sam is losing their mind.
+  concept:
+    heading: Keep files OFF the servers
+    body:
+      - >-
+        In the cloud, servers come and go. Anything saved on one can vanish when it
+        gets removed. So files go into object storage (Azure calls it blob storage):
+        one shared place every server can reach.
+      - >-
+        Information like nicknames, points and upload dates goes into a database,
+        which is built to be searched and sorted quickly.
+      - >-
+        Bonus: cloud storage can make automatic backups, so even a deleted file can
+        be brought back. (Sam turns this on. Remember that too.)
+  questions:
+    - prompt: Where should the worksheet photos be saved?
+      options:
+        - text: On each server's own hard drive.
+          correct: false
+          feedback: >-
+            That's how they got lost. Servers get removed by autoscaling, and their
+            files go with them.
+        - text: In blob storage that every server can reach.
+          correct: true
+          feedback: >-
+            Correct. Every server reads and writes from the same place, and the files
+            stay put even when servers come and go.
+        - text: Email them all to Sam.
+          correct: false
+          feedback: Sam's inbox would explode. Also, that's not really a storage plan.
+    - prompt: Which of these belongs in a database instead of blob storage?
+      options:
+        - text: A 4 MB photo of a math worksheet.
+          correct: false
+          feedback: Photos are files, and files go in blob storage.
+        - text: A list of nicknames and how many points each user has.
+          correct: true
+          feedback: >-
+            Yes. Small, organized information that you want to search or sort is
+            what a database is built for.
+        - text: A video explaining how to solve the homework.
+          correct: false
+          feedback: Videos are big files, so they belong in blob storage.
+  recap:
+    - Servers in the cloud are temporary. Don't save important files on them.
+    - Object (blob) storage holds files; databases hold organized information.
+    - Backups keep extra copies in case something gets deleted.
+
+- id: 4
+  slug: the-leak
+  title: The Leak
+  tagline: One shortcut. Everybody's secrets.
+  badge: { name: Lock Smith, icon: "🔐" }
+  story:
+    - >-
+      The Vault is too big for Sam to run alone, so Sam brings in Priya to delete
+      spam uploads.
+    - >-
+      Priya hates logging in every time, so she flips the storage container to
+      public access. "Now I can just open the link!" She also pastes Sam's
+      storage access key into the group chat "so nobody gets locked out."
+    - >-
+      Three weeks later, a teacher searches online for her own worksheet. She finds
+      it, along with every photo ever uploaded to The Vault. Some of them have
+      students' names written at the top. That's a data leak.
+  concept:
+    heading: Public vs. private, and the rule of least privilege
+    body:
+      - >-
+        Authentication is proving who you are (your student ID). Authorization is
+        what you're allowed to do once you're in (which doors your key opens).
+        Making storage public skips both. Anyone with the link gets in.
+      - >-
+        Least privilege means giving everyone only the access they need. Priya
+        needs to delete spam, not own the whole Vault.
+      - >-
+        Credentials like access keys should never be pasted into chats or code. In
+        Azure, an app can use a managed identity instead. It's an ID badge, not a
+        password, so there's nothing to leak.
+  questions:
+    - prompt: What's the right fix for the storage?
+      options:
+        - text: >-
+            Make it private again, and give Priya her own login that can only
+            delete uploads.
+          correct: true
+          feedback: >-
+            Perfect. That's least privilege. Priya can do her job, and nobody else
+            can see anything without logging in.
+        - text: Keep it public but rename it to something hard to guess, like "x7q-vault-92".
+          correct: false
+          feedback: >-
+            Hiding the door isn't the same as locking it. People share links, and
+            search engines find them. This is called "security through obscurity,"
+            and it doesn't work.
+        - text: Give Priya the master password so she can fix it herself.
+          correct: false
+          feedback: That's the opposite of least privilege. More power means more ways to mess up.
+    - prompt: The access key was posted in a group chat. What now?
+      options:
+        - text: Delete the message. Problem solved.
+          correct: false
+          feedback: >-
+            Anyone could've already copied it, and screenshots exist. Once a key is
+            leaked, treat it as stolen.
+        - text: >-
+            Replace the key with a new one right away, and switch the app to a
+            managed identity so there's no key to leak.
+          correct: true
+          feedback: >-
+            Yes. "Rotating" the key makes the old one useless, and a managed identity
+            means no secret is sitting around to be shared again.
+        - text: Ask everyone in the chat to promise not to use it.
+          correct: false
+          feedback: Promises aren't a security strategy.
+  recap:
+    - Public access means anyone on the internet can see it. Default to private.
+    - Least privilege means giving each person or app only what they need.
+    - Never share credentials. Rotate leaked keys and use managed identities.
+
+- id: 5
+  slug: the-bill
+  title: The Bill
+  tagline: Pay-as-you-go cuts both ways.
+  badge: { name: Budget Boss, icon: "💸" }
+  story:
+    - >-
+      Sam wanted The Vault to be "insanely fast," so one Friday they spun up 20
+      huge virtual machines to test it.
+    - >-
+      Then Sam went to a basketball tournament and forgot about them.
+    - >-
+      A month later, an email arrives: the cloud bill is $2,340. It was charged to
+      the card Sam's dad set up "for emergencies only."
+  concept:
+    heading: The cloud is cheap until you forget about it
+    body:
+      - >-
+        Pay-as-you-go means you're paying every hour something is turned on, even if
+        nobody uses it. Those 20 forgotten VMs were idle resources, burning money
+        around the clock.
+      - >-
+        Every cloud lets you set a budget alert that emails you when spending gets
+        close to a limit. Autoscaling can also shrink an app all the way down to
+        zero servers when nobody is visiting.
+      - >-
+        The golden rule: if you made it for a test, delete it when the test is over.
+  questions:
+    - prompt: What would have stopped the $2,340 surprise?
+      options:
+        - text: A budget alert set to email Sam at $20.
+          correct: true
+          feedback: >-
+            Yes. Sam would have gotten an email on day one instead of a heart attack
+            on day 30.
+        - text: Using the cloud only on weekends.
+          correct: false
+          feedback: The VMs ran all weekend AND all month. The calendar wasn't the problem.
+        - text: Nothing. Cloud bills are random.
+          correct: false
+          feedback: >-
+            Cloud bills aren't random at all. You can see costs in real time and set
+            alerts.
+    - prompt: Which of these is an idle resource?
+      options:
+        - text: A server handling 500 visitors right now.
+          correct: false
+          feedback: That server is busy doing real work. Money well spent.
+        - text: A test virtual machine that's been on for 3 weeks with zero visitors.
+          correct: true
+          feedback: Bingo. It's costing money and doing nothing. Delete it.
+        - text: A budget alert.
+          correct: false
+          feedback: Budget alerts are free and save you money.
+  recap:
+    - Pay-as-you-go means you pay for everything that's turned on, used or not.
+    - Idle resources quietly waste money. Clean up after tests.
+    - Budget alerts warn you before a small mistake becomes a big bill.
+
+- id: 6
+  slug: the-cloud-remembers
+  title: The Cloud Remembers
+  tagline: You can delete files. You can't delete history.
+  badge: { name: Cloud Detective, icon: "🕵️" }
+  story:
+    - >-
+      Monday morning, Sam gets called to the office. Ms. Rivera, the school's IT
+      administrator, noticed a lot of school laptops visiting the same strange
+      website. Then a teacher forwarded her the leaked worksheets.
+    - >-
+      Sam panics and deletes everything: every file, every account, the whole
+      Vault. "There," Sam whispers. "No evidence."
+    - >-
+      Ms. Rivera turns her screen around. "Not quite."
+  concept:
+    heading: Deleted isn't the same as gone
+    body:
+      - >-
+        Cloud services keep logs: automatic records of who visited, who uploaded what,
+        and when. The audit log records who deleted things, too, and it's built so
+        that the person deleting can't erase it.
+      - >-
+        Remember the automatic backups Sam turned on in Mission 3? The files are
+        still there. Many companies also have data retention rules that keep
+        information for months or years.
+      - >-
+        The school network keeps its own logs of which devices visited which
+        websites. Together, that's a digital footprint that doesn't wash off.
+  questions:
+    - prompt: Sam deleted everything. Are the files really gone?
+      options:
+        - text: Yes. Deleted means deleted.
+          correct: false
+          feedback: >-
+            Not in the cloud. Backups, logs and screenshots all outlive the delete
+            button.
+        - text: No. Backups and logs can still show what was there and who uploaded it.
+          correct: true
+          feedback: >-
+            Correct. The same tools that protect data from accidents also keep a
+            record of what happened.
+        - text: Only if Sam also deletes their browser history.
+          correct: false
+          feedback: The records are on the cloud's servers and the school's network, not just Sam's laptop.
+    - prompt: Which of these leaves a record of Sam's Vault?
+      options:
+        - text: The cloud provider's audit logs.
+          correct: false
+          feedback: That's one of them, but not the only one. Look for a better answer.
+        - text: The school network's logs.
+          correct: false
+          feedback: That's one of them, but not the only one. Look for a better answer.
+        - text: All of the above, plus the backups and everyone's screenshots.
+          correct: true
+          feedback: >-
+            Exactly. That's a digital footprint: lots of copies, in lots of places,
+            controlled by lots of different people.
+  recap:
+    - Logs record what happened; audit logs record who changed or deleted what.
+    - Backups and data retention mean deleted data often still exists.
+    - Your digital footprint is bigger than what you can see.
+  ending:
+    prompt: >-
+      Ms. Rivera leans back. "Honestly? You built something impressive. You just
+      pointed it in the wrong direction. So what happens to The Vault now?"
+    choices:
+      - id: shut-down
+        text: Sam shuts The Vault down for good and owns up to it.
+        epilogue:
+          - >-
+            Sam takes a week of detention and writes an apology to the teachers.
+            It's rough, but it's over.
+          - >-
+            On the last day of detention, Ms. Rivera drops a flyer on Sam's desk:
+            the school's new Cloud Club. "We need someone who already knows what a
+            load balancer is."
+      - id: study-hall
+        text: Sam rebuilds it as "Study Hall," a site for sharing notes and study guides.
+        epilogue:
+          - >-
+            Sam pitches it to the principal: same cloud setup, but for teacher-approved
+            study guides, flashcards and practice tests. No answer keys allowed.
+          - >-
+            This time the storage is private, every moderator follows least
+            privilege, and there's a budget alert at $20. Ms. Rivera agrees to be
+            the faculty sponsor.

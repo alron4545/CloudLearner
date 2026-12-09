@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Jargon Buster{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Jargon Buster</p>
+  <h1>Scary words, explained simply.</h1>
+  <p class="lede">Cloud people love big words. Almost all of them mean something simple. The meter shows how scary each word <em>sounds</em>.</p>
+</section>
+
+{% for category, terms in grouped %}
+  <section class="glossary-group">
+    <h2>{{ category }}</h2>
+    <div class="glossary-grid">
+      {% for term in terms %}
+        <article class="card glossary-card" id="{{ term.id }}">
+          <h3>{{ term.term }}</h3>
+          <div class="scary-meter" aria-label="Sounds scary: {{ term.scary }} out of 5">
+            <span class="scary-label">Sounds scary</span>
+            <span class="scary-dots">{% for i in range(5) %}<span class="dot{{ ' on' if i < term.scary }}"></span>{% endfor %}</span>
+          </div>
+          <p>{{ term.simple }}</p>
+          <p class="term-analogy"><strong>Think of it like:</strong> {{ term.analogy }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+{% endblock %}

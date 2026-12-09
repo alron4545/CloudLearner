@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}The end{% endblock %}
+{% block content %}
+{% if ending %}
+<article class="card epilogue">
+  <p class="eyebrow">Epilogue</p>
+  <h1>{{ ending.text }}</h1>
+  {% for p in ending.epilogue %}<p>{{ p|jb }}</p>{% endfor %}
+  <form method="post" action="{{ url_for('vault.choose_ending', mission_id=missions[-1].id) }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for c in missions[-1].ending_choices if c.id != ending.id %}
+      <button class="btn btn-ghost" type="submit" name="ending" value="{{ c.id }}">See the other ending</button>
+    {% endfor %}
+  </form>
+</article>
+{% endif %}
+
+<section class="certificate">
+  <p class="eyebrow">Certificate of completion</p>
+  <h2>{{ player.nickname }}</h2>
+  <p>survived The Vault and learned how the cloud really works.</p>
+  <ul class="badge-row">
+    {% for m in missions %}
+      <li><span class="big-badge" aria-hidden="true">{{ m.badge_icon }}</span><span>{{ m.badge_name }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="muted">{{ term_count }} cloud terms in the <a href="{{ url_for('vault.glossary') }}">Jargon Buster</a>. Not so scary now.</p>
+</section>
+
+<p class="center"><a class="btn" href="{{ url_for('vault.behind_the_scenes') }}">See how this app uses the cloud →</a></p>
+{% endblock %}

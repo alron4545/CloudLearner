@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}The Vault{% endblock %} · Learn the Cloud</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="{{ url_for('vault.index') }}" aria-label="The Vault home">
+      <span class="logo-mark" aria-hidden="true">▣</span> THE VAULT
+    </a>
+    <nav>
+      {% if player %}<a href="{{ url_for('vault.mission_map') }}">Missions</a>{% endif %}
+      <a href="{{ url_for('vault.glossary') }}">Jargon Buster</a>
+      <a href="{{ url_for('vault.behind_the_scenes') }}">Behind the scenes</a>
+    </nav>
+    {% if player %}
+      <span class="player-chip" title="Your nickname">{{ player.nickname }} · {{ player.completed|length }} badge{{ '' if player.completed|length == 1 else 's' }}</span>
+    {% endif %}
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>A story about cloud computing. Every highlighted word can be tapped for a simple explanation.</p>
+    <p class="muted">The Vault is fictional. Please don't actually run a homework-sharing site.</p>
+  </footer>
+
+  {# One explanation card for each jargon term highlighted on this page. #}
+  {% for term in jargon_cards() %}
+  <div id="jb-{{ term.id }}" popover class="term-card" role="dialog" aria-labelledby="jb-{{ term.id }}-title">
+    <p class="term-kicker">Jargon Buster</p>
+    <h3 id="jb-{{ term.id }}-title">{{ term.term }}</h3>
+    <div class="scary-meter" aria-label="Sounds scary: {{ term.scary }} out of 5">
+      <span class="scary-label">Sounds scary</span>
+      <span class="scary-dots">{% for i in range(5) %}<span class="dot{{ ' on' if i < term.scary }}"></span>{% endfor %}</span>
+      <span class="scary-label actually">Actually: simple</span>
+    </div>
+    <p class="term-simple">{{ term.simple }}</p>
+    <p class="term-analogy"><strong>Think of it like:</strong> {{ term.analogy }}</p>
+    <button type="button" class="btn btn-small" popovertarget="jb-{{ term.id }}" popovertargetaction="hide">Got it</button>
+  </div>
+  {% endfor %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

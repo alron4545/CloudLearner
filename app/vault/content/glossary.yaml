@@ -1,0 +1,293 @@
+# Jargon Buster glossary
+#
+# Every term here is automatically highlighted the first time it appears on a page.
+# Students tap it to see a plain-English explanation and an everyday analogy.
+#
+# Fields:
+#   id       - unique slug (used in HTML ids)
+#   term     - the display name
+#   aliases  - every spelling that should be highlighted (case-insensitive, whole words)
+#   scary    - how scary the word SOUNDS, 1-5 (it's always simpler than it sounds!)
+#   simple   - one plain-English sentence (tests enforce 25 words max)
+#   analogy  - "Think of it like..." comparison to everyday life
+#   category - groups terms on the glossary page
+
+- id: cloud-computing
+  term: Cloud computing
+  aliases: [cloud computing, the cloud, cloud]
+  scary: 2
+  simple: Using computers that someone else owns and runs, over the internet, instead of your own.
+  analogy: Streaming a movie instead of buying the DVD. You get to watch it without owning the disc or the player.
+  category: The Basics
+
+- id: server
+  term: Server
+  aliases: [servers, server]
+  scary: 3
+  simple: A computer whose whole job is to stay on and answer requests from other computers.
+  analogy: A waiter at a restaurant. You ask for something, the waiter brings it back.
+  category: The Basics
+
+- id: data-center
+  term: Data center
+  aliases: [data centers, data center]
+  scary: 3
+  simple: A giant building packed with thousands of servers, with backup power and serious cooling.
+  analogy: A huge parking garage, except every spot holds a computer instead of a car.
+  category: The Basics
+
+- id: virtual-machine
+  term: Virtual machine (VM)
+  aliases: [virtual machines, virtual machine, VMs, VM]
+  scary: 4
+  simple: A pretend computer that runs inside a real one. One big server can run many of them at once.
+  analogy: Apartments in one building. Everyone has their own locked space, but they share the same building.
+  category: Computing
+
+- id: on-demand
+  term: On-demand
+  aliases: [on-demand, on demand]
+  scary: 1
+  simple: You get it the moment you ask for it, and give it back when you're done.
+  analogy: Calling a rideshare instead of buying a car.
+  category: The Basics
+
+- id: pay-as-you-go
+  term: Pay-as-you-go
+  aliases: [pay-as-you-go, pay as you go]
+  scary: 1
+  simple: You only pay for what you actually use, usually by the hour or second.
+  analogy: Your phone's data plan or the electric bill. Leave the lights on, the bill goes up.
+  category: Money
+
+- id: scaling
+  term: Scaling
+  aliases: [scaling up, scaling out, scaling, scale up, scale out, scale]
+  scary: 2
+  simple: Adding more computing power when things get busy, and removing it when things calm down.
+  analogy: A grocery store opening more checkout lanes when the lines get long.
+  category: Computing
+
+- id: autoscaling
+  term: Autoscaling
+  aliases: [autoscaling, autoscale, auto-scaling]
+  scary: 3
+  simple: Scaling that happens automatically, using rules like "add a server when each one has more than 200 visitors."
+  analogy: Automatic doors. Nobody has to stand there opening them; they open when someone walks up.
+  category: Computing
+
+- id: load-balancer
+  term: Load balancer
+  aliases: [load balancers, load balancer, load balancing]
+  scary: 4
+  simple: A traffic cop that spreads incoming visitors across several servers so no single one gets overwhelmed.
+  analogy: The host at a restaurant who seats people at different tables so one waiter isn't stuck with everyone.
+  category: Networking
+
+- id: crash
+  term: Crash / outage
+  aliases: [outages, outage, crashes, crashed, crash]
+  scary: 3
+  simple: When a website or app stops working, often because it got more visitors than it could handle.
+  analogy: A store so packed the doors get jammed and nobody can get in or out.
+  category: Computing
+
+- id: object-storage
+  term: Object storage (Blob storage)
+  aliases: [object storage, blob storage, blobs, blob]
+  scary: 5
+  simple: Cloud storage built for files like photos, videos and documents. "Blob" just means "a file."
+  analogy: A giant locker room. Each file gets its own locker with a label, and there's always room for more.
+  category: Storage
+
+- id: storage-container
+  term: Storage container
+  aliases: [storage containers, storage container]
+  scary: 3
+  simple: A folder-like box inside cloud storage that holds a group of files. Its settings decide who can see them.
+  analogy: One labeled bin in the locker room, like "Uploads," with its own lock.
+  category: Storage
+
+- id: database
+  term: Database
+  aliases: [databases, database]
+  scary: 2
+  simple: An organized place to store information like usernames, scores and dates, so it can be searched quickly.
+  analogy: A super-organized spreadsheet that thousands of people can use at the same time.
+  category: Storage
+
+- id: public-access
+  term: Public access
+  aliases: [public access, publicly accessible, public]
+  scary: 2
+  simple: Anyone on the internet can see it, with no login needed.
+  analogy: A poster on a school hallway wall. Anybody walking by can read it.
+  category: Security
+
+- id: access-control
+  term: Access control
+  aliases: [access control, permissions, permission]
+  scary: 3
+  simple: The rules for who is allowed to see or change something.
+  analogy: Which keys open which doors in your school.
+  category: Security
+
+- id: authentication
+  term: Authentication
+  aliases: [authentication, authenticate, logging in, log in, login]
+  scary: 4
+  simple: Proving who you are, usually with a password, a code, or your face.
+  analogy: Showing your student ID at the front desk.
+  category: Security
+
+- id: authorization
+  term: Authorization
+  aliases: [authorization, authorized]
+  scary: 4
+  simple: Deciding what you're allowed to do after we know who you are.
+  analogy: Your ID gets you into school, but only the coach's key opens the equipment room.
+  category: Security
+
+- id: least-privilege
+  term: Least privilege
+  aliases: [least privilege, least-privilege]
+  scary: 4
+  simple: Giving each person or app only the access it needs to do its job, and nothing extra.
+  analogy: A substitute teacher gets the key to one classroom, not the master key to the whole building.
+  category: Security
+
+- id: credentials
+  term: Credentials
+  aliases: [credentials, access key, access keys, API key, API keys]
+  scary: 3
+  simple: Passwords and secret keys that prove who you are. For apps, they're long secret codes.
+  analogy: The key to your house. Anyone who copies it can walk right in.
+  category: Security
+
+- id: managed-identity
+  term: Managed identity
+  aliases: [managed identities, managed identity]
+  scary: 5
+  simple: An ID badge that Azure gives to an app, so the app can prove who it is without storing any password.
+  analogy: A staff badge that opens certain doors. Nobody has to remember a code, and it can't be shared in a group chat.
+  category: Security
+
+- id: encryption
+  term: Encryption
+  aliases: [encryption, encrypted, encrypt]
+  scary: 4
+  simple: Scrambling information so only someone with the right key can unscramble and read it.
+  analogy: Writing notes in a secret code that only you and your best friend know how to read.
+  category: Security
+
+- id: data-breach
+  term: Data breach / leak
+  aliases: [data breach, data leak, breach, leaks, leak, leaked]
+  scary: 4
+  simple: When private information ends up somewhere it was never supposed to go, like in front of strangers.
+  analogy: Your diary getting photocopied and passed around the cafeteria.
+  category: Security
+
+- id: logs
+  term: Logs
+  aliases: [access logs, logs, log, logging]
+  scary: 2
+  simple: Automatic records that computers write about everything that happens, like who visited and when.
+  analogy: A security camera that never blinks, plus a receipt for every visit.
+  category: Monitoring
+
+- id: audit-log
+  term: Audit log
+  aliases: [audit logs, audit log, audit trail, audit trails]
+  scary: 4
+  simple: A special log that records who changed or deleted what, and when. It's built to be hard to erase.
+  analogy: The sign-in sheet at the front office, written in permanent marker.
+  category: Monitoring
+
+- id: monitoring
+  term: Monitoring
+  aliases: [monitoring, monitor]
+  scary: 2
+  simple: Constantly checking that an app is healthy and getting alerted when something goes wrong.
+  analogy: A heart-rate monitor at a hospital that beeps if something changes.
+  category: Monitoring
+
+- id: backup
+  term: Backup
+  aliases: [backups, backup, backed up]
+  scary: 1
+  simple: An extra copy of data, saved somewhere else in case the original gets lost or deleted.
+  analogy: Saving your essay to the cloud AND a flash drive, just in case.
+  category: Storage
+
+- id: data-retention
+  term: Data retention
+  aliases: [data retention, retention]
+  scary: 4
+  simple: How long information is kept before it's deleted. Companies are often required to keep it for months or years.
+  analogy: Your school keeping old report cards in a filing cabinet long after you graduate.
+  category: Storage
+
+- id: digital-footprint
+  term: Digital footprint
+  aliases: [digital footprint, digital footprints]
+  scary: 2
+  simple: The trail of information you leave behind online, even after you delete things.
+  analogy: Footprints in wet cement. They're still there after you walk away.
+  category: The Basics
+
+- id: idle-resources
+  term: Idle resources
+  aliases: [idle resources, idle resource, idle]
+  scary: 3
+  simple: Cloud stuff that's turned on and costing money but not doing any useful work.
+  analogy: Leaving the car running in the driveway all weekend.
+  category: Money
+
+- id: budget-alert
+  term: Budget alert
+  aliases: [budget alerts, budget alert, budget]
+  scary: 2
+  simple: An automatic warning that emails you when your cloud spending gets close to a limit you set.
+  analogy: Your bank texting you when your account balance gets low.
+  category: Money
+
+- id: resources
+  term: Cloud resources
+  aliases: [cloud resources, resources, resource]
+  scary: 2
+  simple: Anything you create in the cloud, like a server, a storage account, or a database.
+  analogy: Items you've rented from the cloud store. Each one has its own price tag.
+  category: The Basics
+
+- id: deploy
+  term: Deploy
+  aliases: [deployment, deployed, deploying, deploy]
+  scary: 3
+  simple: Putting your app onto servers so real people can use it.
+  analogy: Moving a play from rehearsals onto the real stage, with an audience.
+  category: Computing
+
+- id: container
+  term: Container (app container)
+  aliases: [app containers, app container, containerized, Docker]
+  scary: 4
+  simple: An app packed up together with everything it needs to run, so it works the same on any computer.
+  analogy: A packed lunchbox. Everything for the meal is inside, so it doesn't matter whose kitchen you're in.
+  category: Computing
+
+- id: region
+  term: Region
+  aliases: [regions, region]
+  scary: 1
+  simple: The part of the world where a cloud company's data centers are, like "West US" or "North Europe."
+  analogy: Picking which store location to shop at. The closest one is usually fastest.
+  category: The Basics
+
+- id: infrastructure
+  term: Infrastructure
+  aliases: [infrastructure]
+  scary: 4
+  simple: All the behind-the-scenes computers, networks and storage that an app needs to run.
+  analogy: The plumbing and wiring inside a house. You don't see it, but nothing works without it.
+  category: The Basics

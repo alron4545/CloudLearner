@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Mission {{ mission.id }} results{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Mission {{ mission.id }}: {{ mission.title }}</p>
+  {% if passed %}
+    <h1>Nailed it. <span class="badge-pop" aria-hidden="true">{{ mission.badge_icon }}</span></h1>
+    <p class="lede">{% if newly_completed %}You earned the <strong>{{ mission.badge_name }}</strong> badge.{% else %}Still got it.{% endif %}</p>
+  {% else %}
+    <h1>Not quite. Sam's counting on you.</h1>
+    <p class="lede">Read the feedback, then give it another shot.</p>
+  {% endif %}
+</section>
+
+<div class="results">
+  {% for r in results %}
+    <article class="card result {{ 'right' if r.correct else 'wrong' }}">
+      <p class="result-tag">{{ '✓ Correct' if r.correct else '✗ Not this one' }}</p>
+      <h3>{{ r.question.prompt|jb }}</h3>
+      {% if r.chosen is not none %}<p class="your-answer">You picked: “{{ r.question.options[r.chosen].text }}”</p>{% endif %}
+      <p>{{ r.feedback|jb }}</p>
+    </article>
+  {% endfor %}
+</div>
+
+{% if passed %}
+  <article class="card recap">
+    <h2 class="section-label">What you just learned</h2>
+    <ul>{% for item in mission.recap %}<li>{{ item|jb }}</li>{% endfor %}</ul>
+  </article>
+
+  {% if mission.ending_choices %}
+    <form class="card ending" method="post" action="{{ url_for('vault.choose_ending', mission_id=mission.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2 class="section-label">Choose the ending</h2>
+      <p class="ending-prompt">{{ mission.ending_prompt }}</p>
+      {% for c in mission.ending_choices %}
+        <button class="btn btn-choice" type="submit" name="ending" value="{{ c.id }}">{{ c.text }}</button>
+      {% endfor %}
+    </form>
+  {% elif next_mission %}
+    <p class="center"><a class="btn" href="{{ url_for('vault.mission', mission_id=next_mission.id) }}">Next: {{ next_mission.title }} →</a></p>
+  {% endif %}
+{% else %}
+  <p class="center"><a class="btn" href="{{ url_for('vault.mission', mission_id=mission.id) }}">Try again</a></p>
+{% endif %}
+{% endblock %}
